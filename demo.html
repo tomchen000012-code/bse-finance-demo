@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>北交所财务筛查工具 · 教学演示</title>
+<style>
+:root{--ink:#142f39;--quiet:#4a626b;--rule:#d8e1de;--accent:#006a58;--pale:#f3fbf7;--warm:#99501c}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f3;color:var(--ink);font:15px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,p{margin:0}button,input{font:inherit;cursor:pointer}
+button{color:inherit;border:1px solid var(--rule);border-radius:9px;background:white;padding:7px 14px}
+button:hover{background:var(--pale)}:focus-visible{outline:3px solid #2281b4;outline-offset:3px}
+main{max-width:1080px;padding:30px 28px;margin:auto}
+header,.toolbar,.summary,.line,.options,.item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:22px;font-size:12px;color:var(--quiet);font-weight:600;letter-spacing:.08em}
+.brand{display:flex;align-items:center;gap:9px}.logo{display:flex;gap:3px;align-items:end;height:20px}.logo i{display:block;background:var(--accent);border-radius:2px;width:5px;height:10px}.logo i:nth-child(2){height:19px}.logo i:last-child{height:14px}
+.summary{background:#13353e;color:white;border-radius:18px;padding:28px 32px;gap:24px}
+h1{font-size:clamp(23px,4vw,32px);letter-spacing:.01em;margin-bottom:6px}
+.summary p{font-size:14px;color:#c1d9d7}.counter{min-width:206px}.counter b{font-size:32px;font-weight:640;margin-right:5px;color:#91edc6}
+.counter .line{align-items:baseline;font-size:14px}.counter span{color:#c1d9d7}
+.meter{display:flex;gap:4px;margin-top:6px}.meter i{flex:1;border-radius:3px;height:9px;background:#44646d}.meter .lit{background:#91edc6}
+h2{font-size:18px}.toolbar{margin:24px 0 12px}.toolbar button,.options{font-size:13px}.options{justify-content:flex-start;gap:18px}
+.rule-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.rule{display:block;background:white;color:var(--quiet);border:1px solid var(--rule);padding:16px 18px;border-radius:14px;cursor:pointer}
+.rule.on{border-color:#77b7a7;background:var(--pale)}.rule strong{color:var(--ink);font-size:16px}.rule input,.options input{accent-color:var(--accent);width:17px;height:17px;vertical-align:middle;margin:0}
+.rule b{color:var(--accent);font-size:21px;margin-right:5px}.rule p{font-size:13px;margin-top:7px}.rule small{display:block;margin-top:4px;font-size:12px}
+.panel{border:1px solid var(--rule);border-radius:14px;background:white;overflow:hidden}.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:14px}
+th,td{border-bottom:1px solid #e6ecea;padding:11px 16px}thead th{background:#eaf0ee;font-weight:500;color:#385761;font-size:13px}
+th:first-child,td:last-child,th:last-child{text-align:left}
+tbody tr:last-child>*{border-bottom:none}tbody tr:hover{background:var(--pale)}
+.detail{border:none;background:none;color:var(--accent);font-weight:600;padding:2px 0}.detail:hover{text-decoration:underline}
+.state{font-size:12px;border-radius:6px;padding:4px 9px;font-weight:540}.pass{color:var(--accent);background:#dbf5eb}.fail{color:var(--warm);background:#fff1df}.miss{color:var(--warm);font-weight:600}.muted{color:#677781}
+.hint,footer{font-size:13px;color:var(--quiet);line-height:1.8}.hint{margin-top:10px}footer{padding:16px 0;margin-top:14px;border-top:1px solid var(--rule)}
+dialog{max-width:min(480px,94vw);width:100%;padding:24px;color:var(--ink);border:0;border-radius:18px;box-shadow:0 18px 65px #142f3940}dialog::backdrop{background:#16323866}
+.item{padding:16px 0;border-bottom:1px solid var(--rule);gap:6px}.item p{color:var(--quiet);font-size:14px;flex-basis:100%}.neutral{background:#edf1f5;color:var(--quiet)}
+@media(max-width:720px){
+ main{padding:18px 14px}header{font-size:11px;letter-spacing:0;margin-bottom:14px}.summary{padding:19px;gap:10px}.summary p{font-size:13px}
+ .counter{width:100%}.counter b{font-size:24px}.rule-grid{grid-template-columns:1fr;gap:8px}.rule{padding:11px 14px}.rule b{font-size:16px}
+ .rule p,.rule small{display:inline-block;margin:3px 8px 0 0}.toolbar{margin-top:19px}th,td{padding:10px 11px}table{font-size:13px}
+ tr th:first-child{position:sticky;left:0;background:white;box-shadow:1px 0 var(--rule)}thead tr th:first-child{background:#eaf0ee}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>财务实验室</div><span>虚构样本 · 离线演示</span></header>
+<section class="summary" aria-label="结果概览">
+  <div><h1>北交所财务筛查工具</h1><p>勾选不同的条件，看看哪些虚构企业会入选。</p></div>
+  <div class="counter"><div class="line" role="status" id="summary"></div><div class="meter" id="meter" aria-hidden="true"></div></div>
+</section>
+<div class="toolbar"><h2 id="filters">比较条件</h2><button type="button" id="reset">恢复全选</button></div>
+<div class="rule-grid" id="rules" role="group" aria-labelledby="filters"></div>
+<p class="hint">比较基准始终为全部样本的中位数。只有勾选的条件全部满足时才会入选。</p>
+<div class="toolbar"><h2>逐项核对</h2><div class="options"><label><input type="checkbox" id="only"> 只看入选样本</label><span id="shown"></span></div></div>
+<div class="panel"><div class="scroll" role="region" aria-label="筛查明细，可左右滚动" tabindex="0">
+<table><thead><tr><th scope="col">查看明细</th><th scope="col">毛利率</th><th scope="col">流动比率</th><th scope="col">存货占比</th><th scope="col">筛查结果</th></tr></thead><tbody id="rows"></tbody></table>
+</div></div>
+<p class="hint">点样本名称查看数值和算式。存货占比指存货占流动资产的比例。取消全部勾选时保留所有样本。</p>
+<footer>本工具仅供演示财务指标计算与条件组合。数据均为人工编造，不对应北交所上市公司，不构成投资建议。</footer>
+<noscript>请在浏览器启用 JavaScript 后打开演示，或运行随附的 Python 版本。</noscript>
+</main>
+<dialog id="inspect" aria-labelledby="title"><div class="line"><h2 id="title"></h2><button id="close" type="button">关闭</button></div><div id="math"></div>
+<p class="hint">原始金额使用相同的虚构单位。比较使用未舍入的比值，页面仅为展示做了四舍五入。</p></dialog>
+<script>
+'use strict';
+// 每行依次为样本名、营业收入、营业成本、流动资产、流动负债和存货。
+const samples = [
+  ["样本 A", 150, 84, 90, 36, 9],
+  ["样本 B", 125, 90, 80, 64, 16],
+  ["样本 C", 200, 92, 150, 50, 21],
+  ["样本 D", 75, 69, 60, 30, 0],
+  ["样本 E", 175, 119, 100, 40, 18],
+  ["样本 F", 100, 62, 50, 50, 4],
+  ["样本 G", 200, 166, 160, 100, 72],
+  ["样本 H", 150, 111, 100, 125, 35],
+  ["样本 I", 120, 42, 75, 50, 24],
+  ["样本 J", 100, 87, 70, 50, 28],
+  ["样本 K", 100, 79, 80, 25, 44],
+  ["样本 L", 200, 102, 120, 60, 36]
+];
+const metrics = [
+  {key:'gross', label:'毛利率', dir:1, short:'毛利率',
+   formula:'（收入 − 成本）÷ 收入',
+   value:([,r,c]) => (r-c)/r, detail:([,r,c]) => '（'+r+' − '+c+'）÷ '+r},
+  {key:'current', label:'流动比率', dir:1, short:'流动比率',
+   formula:'流动资产 ÷ 流动负债',
+   value:([,,,a,l]) => a/l, detail:([,,,a,l]) => a+' ÷ '+l},
+  {key:'stock', label:'存货占流动资产比例', dir:-1, short:'存货占比',
+   formula:'存货 ÷ 流动资产',
+   value:([,,,a,,i]) => i/a, detail:([,,,a,,i]) => i+' ÷ '+a}
+];
+const el = id => document.getElementById(id);
+function median(values) {
+  const sorted = values.slice().sort((a,b)=>a-b);
+  const mid = Math.floor(sorted.length/2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid-1]+sorted[mid])/2;
+}
+function fmt(m,v) {
+  return m.key==='current' ? v.toFixed(2) : (v*100).toFixed(2)+'%';
+}
+function meets(m,row) {
+  return m.dir*(m.value(row)-m.mid)>=0;
+}
+function misses(row, active) {
+  return active.filter(m=>!meets(m,row));
+}
+function setup(){
+  el('rules').innerHTML=metrics.map(m=>{
+    m.mid=median(samples.map(m.value));
+    const sign=m.dir===1?'≥':'≤';
+    const count=samples.filter(row=>meets(m,row)).length;
+    return '<label class="rule on"><span class="line"><strong>'+m.label+
+      '</strong><input id="'+m.key+'" type="checkbox" checked></span>'+
+      '<span style="display:block;margin-top:6px"><b>'+sign+' '+fmt(m,m.mid)+'</b> 单项满足 '+count+' 组</span>'+
+      '<small>'+m.formula+'</small></label>';
+  }).join('');
+}
+function selected(){
+  return metrics.filter(m=>el(m.key).checked);
+}
+function render(){
+  const active=selected();
+  const visible=el('only').checked;
+  const matches=samples.filter(row=>!misses(row,active).length).length;
+  for(const m of metrics)el(m.key).closest('label').classList.toggle('on',active.includes(m));
+  el('summary').innerHTML='<div><b>'+matches+'</b> / '+samples.length+' 组入选</div><span>'+active.length+' 项条件</span>';
+  el('meter').innerHTML=samples.map((_,i)=>'<i class="'+(i<matches?'lit':'')+'"></i>').join('');
+  el('shown').textContent='显示 '+(visible?matches:samples.length)+' 组';
+  el('rows').innerHTML=samples.map((row,i)=>{
+    const failed=misses(row,active);
+    if(visible && failed.length)return '';
+    const cells=metrics.map(m=>{
+      const cls=!active.includes(m)?'muted':failed.includes(m)?'miss':'';
+      return '<td class="'+cls+'">'+fmt(m,m.value(row))+'</td>';
+    }).join('');
+    const label=failed.length?'未满足 · '+failed.map(m=>m.short).join('、'):'入选';
+    return '<tr><th scope="row"><button class="detail" data-index="'+i+'">'+row[0]+
+      ' ↗</button></th>'+cells+'<td><span class="state '+(failed.length?'fail':'pass')+'">'+label+'</span></td></tr>';
+  }).join('');
+}
+function inspect(row){
+  el('title').textContent=row[0]+' · 计算过程';
+  el('math').innerHTML=metrics.map(m=>{
+    const active=el(m.key).checked;
+    const ok=meets(m,row);
+    const tag=!active?'neutral':ok?'pass':'fail';
+    const label=!active?'未勾选':ok?'满足':'未满足';
+    return '<div class="item"><strong>'+m.label+'</strong><span class="state '+tag+'">'+label+
+      '</span><p>'+m.formula+'</p><p>'+m.detail(row)+' = '+fmt(m,m.value(row))+
+      '　条件 '+(m.dir===1?'≥ ':'≤ ')+fmt(m,m.mid)+'</p></div>';
+  }).join('');
+  el('inspect').showModal();
+}
+setup();
+el('rules').addEventListener('change',render);
+el('only').addEventListener('change',render);
+el('reset').addEventListener('click',()=>{
+  for(const m of metrics)el(m.key).checked=true;
+  el('only').checked=false;
+  render();
+});
+el('rows').addEventListener('click',event=>{
+  const button=event.target.closest('button[data-index]');
+  if(button)inspect(samples[Number(button.dataset.index)]);
+});
+el('close').addEventListener('click',()=>el('inspect').close());
+render();
+</script>
+</body>
+</html>
